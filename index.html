@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Speed Sorting Game</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- DESIGN BRIEF IMPLEMENTATION --- */
+        :root {
+            /* Colors (HEX from brief) */
+            --primary-300: #F9C97A;
+            --primary-500: #F4A329;
+            --primary-700: #B45309;
+            --secondary-300: #7EDAD6;
+            --secondary-500: #2BB6B4;
+            --secondary-700: #0F766E;
+            --accent-300: #F49DB8;
+            --accent-500: #E8467B;
+            --accent-700: #A61E4D;
+            --bg: #FFF7F2;
+            --surface: #FFFFFF;
+            --surface-alt: #F5F7FA;
+            --border: #E6E9EF;
+            --text: #1F2937;
+            --text-2: #4B5563;
+            --text-muted: #6B7280;
+            --text-inverse: #FFFFFF;
+            --success: #2F9E44;
+            --warning: #F59F00;
+            --error: #D92D20;
+            --info: #2563EB;
+
+            /* Typography */
+            --font-main: 'Inter', 'Nunito', system-ui, sans-serif;
+
+            /* Spacing & Radius */
+            --radius-card: 16px;
+            --radius-pill: 9999px;
+            --shadow-card: 0 4px 14px rgba(17, 24, 39, 0.08); /* */
+            --transition: 180ms ease;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text); /* */
+            font-family: var(--font-main);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* --- COMPONENTS based on Brief --- */
+        
+        .card {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-card);
+            padding: 24px;
+            transition: var(--transition);
+        }
+
+        h1 {
+            font-size: 32px; /* */
+            font-weight: 700;
+            color: var(--primary-700);
+            margin: 0;
+            text-align: center;
+        }
+
+        h2 {
+            font-size: 24px; /* */
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 16px;
+        }
+
+        .btn {
+            font-family: var(--font-main);
+            font-size: 16px;
+            font-weight: 600;
+            padding: 12px 24px;
+            border-radius: var(--radius-pill);
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+        }
+
+        /* Primary Button */
+        .btn-primary {
+            background-color: var(--primary-700);
+            color: var(--text-inverse);
+        }
+        .btn-primary:hover {
+            filter: brightness(95%);
+        }
+
+        /* Secondary Button */
+        .btn-ghost {
+            background-color: transparent;
+            color: var(--primary-700);
+            border: 2px solid var(--primary-300);
+        }
+        .btn-ghost:hover {
+            background-color: rgba(249, 201, 122, 0.24); /* --primary-300 alpha */
+        }
+        .btn-ghost.active {
+            background-color: var(--primary-300);
+            color: var(--primary-700);
+        }
+
+        /* Game Specific Buttons */
+        .btn-pos {
+            background-color: var(--secondary-500);
+            color: white;
+            width: 100%;
+            padding: 20px;
+            font-size: 18px;
+        }
+        .btn-pos:hover { filter: brightness(95%); transform: scale(1.02); }
+        
+        .btn-neg {
+            background-color: var(--accent-500);
+            color: white;
+            width: 100%;
+            padding: 20px;
+            font-size: 18px;
+        }
+        .btn-neg:hover { filter: brightness(95%); transform: scale(1.02); }
+
+        /* --- GAME UI --- */
+
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-2);
+        }
+
+        .timer-container {
+            height: 12px;
+            background-color: var(--border);
+            border-radius: var(--radius-pill);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .timer-bar {
+            height: 100%;
+            background-color: var(--primary-500);
+            width: 100%;
+            transition: width 0.1s linear;
+        }
+
+        .question-box {
+            min-height: 160px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 20px; /* */
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 24px;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        /* --- DATABASE LIST UI --- */
+        .db-list {
+            list-style: none;
+            padding: 0;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .db-item {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .tag {
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .tag.pos { background-color: rgba(43, 182, 180, 0.2); color: var(--secondary-700); }
+        .tag.neg { background-color: rgba(232, 70, 123, 0.2); color: var(--accent-700); }
+
+        /* Utility */
+        .hidden { display: none; }
+        .fade-in { animation: fadeIn 0.3s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Feedback Animation */
+        .shake { animation: shake 0.5s; }
+        @keyframes shake { 0% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } 100% { transform: translateX(0); } }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header class="card" style="display: flex; flex-direction: column; align-items: center; gap: 16px;">
+        <h1>Speed Sorter</h1>
+        <div style="display: flex; gap: 12px;">
+            <button onclick="switchTab('game')" id="tab-game" class="btn btn-ghost active">Play Game</button>
+            <button onclick="switchTab('list')" id="tab-list" class="btn btn-ghost">Study List</button>
+        </div>
+    </header>
+
+    <main id="section-game" class="card fade-in">
+        <div id="start-screen" style="text-align: center; padding: 20px;">
+            <h2>Ready to think fast?</h2>
+            <p style="color: var(--text-2); margin-bottom: 24px;">
+                Read the sentence and decide if it is <strong>Positive</strong> or <strong>Negative</strong>.
+                <br>You only have <strong>5 seconds</strong> per sentence!
+            </p>
+            <button onclick="startGame()" class="btn btn-primary" style="font-size: 20px;">Start Game</button>
+        </div>
+
+        <div id="game-ui" class="hidden">
+            <div class="score-board">
+                <span>Score: <span id="score" style="color: var(--primary-700)">0</span></span>
+                <span id="feedback-text" style="font-size: 16px; opacity: 0;">Correct!</span>
+            </div>
+
+            <div class="timer-container">
+                <div id="timer-bar" class="timer-bar"></div>
+            </div>
+
+            <div id="question-card" class="card question-box" style="box-shadow: none; background: var(--surface-alt);">
+                Loading...
+            </div>
+
+            <div class="controls">
+                <button onclick="handleAnswer('neg')" class="btn btn-neg">👎 Negative</button>
+                <button onclick="handleAnswer('pos')" class="btn btn-pos">👍 Positive</button>
+            </div>
+
+            <div style="margin-top: 24px; text-align: center; border-top: 1px solid var(--border); padding-top: 16px;">
+                <button onclick="stopGame()" class="btn btn-ghost" style="font-size: 14px; padding: 8px 16px; color: var(--text-muted); border-color: var(--border);">
+                    ⏹ Stop Game
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <section id="section-list" class="card hidden fade-in">
+        <h2>Sentence Database</h2>
+        <ul id="db-list-container" class="db-list">
+            </ul>
+    </section>
+</div>
+
+<script>
+    // --- 1. EXTENDED DATABASE (Originals + Opposites) ---
+    const database = [
+        // Negatives
+        { text: "There aren't many twenty-four-hour shops close by.", type: "neg" },
+        { text: "The air is a problem in my neighborhood.", type: "neg" },
+        { text: "I have to say, the air quality is awful.", type: "neg" },
+        { text: "We're always breathing in all the traffic fumes.", type: "neg" },
+        { text: "My area is not so good from the point of view of noise.", type: "neg" },
+        { text: "At night, there are always people walking past, singing and shouting.", type: "neg" },
+        { text: "The noise can be a bit irritating sometimes.", type: "neg" },
+        { text: "A lot of traffic goes down the road outside our house.", type: "neg" },
+        { text: "There is always terrible rush-hour traffic.", type: "neg" },
+        { text: "Drivers here are always getting angry and stressed out.", type: "neg" },
+        { text: "My flat is very noisy because it's right by an intersection.", type: "neg" },
+        { text: "In my old flat, the house used to shake from the traffic.", type: "neg" },
+        { text: "All the people here get really stressed out and nervous.", type: "neg" },
+        { text: "Most of the streets are quite noisy and smelly.", type: "neg" },
+        { text: "There are lots of cars and pollution.", type: "neg" },
+        { text: "You often see drunk people on the streets.", type: "neg" },
+        { text: "There's not a lot of entertainment close by.", type: "neg" },
+        { text: "I really miss the fresh country air.", type: "neg" },
+        { text: "Everything just seems too crowded here.", type: "neg" },
+        { text: "Car noise is everywhere.", type: "neg" },
+        { text: "For me, the city is really too hectic for my liking.", type: "neg" },
+        // Turned Negatives (from positives)
+        { text: "The district is nowhere near the centre of town.", type: "neg" },
+        { text: "It isn't very convenient for schools or for work.", type: "neg" },
+        { text: "It's not really very good for shopping.", type: "neg" },
+        { text: "We don't have any parks nearby, which is a pity.", type: "neg" },
+        { text: "There aren't any cinemas within walking distance.", type: "neg" },
+        { text: "We don't really have a good choice of films.", type: "neg" },
+        { text: "It's a hassle to get out to the country for a break.", type: "neg" },
+        { text: "The town is much worse for work and for going out.", type: "neg" },
+        { text: "My neighborhood doesn't have a very friendly atmosphere.", type: "neg" },
+        { text: "It isn't exactly peaceful in our flat.", type: "neg" },
+        { text: "There is no park here to watch children play in.", type: "neg" },
+        { text: "There aren't any beautiful landmarks close by.", type: "neg" },
+        { text: "There is a real shortage of places nearby to find food.", type: "neg" },
+        { text: "There aren't really many advantages to living in the city.", type: "neg" },
+        { text: "My city lacks any real cultural influences.", type: "neg" },
+        { text: "The standard of musicianship isn't generally very high here.", type: "neg" },
+        { text: "We couldn't really take nice walks in the countryside.", type: "neg" },
+        { text: "It doesn't feel like a community where I live now.", type: "neg" },
+        { text: "We don't really have a very good social life here.", type: "neg" },
+
+        // Positives
+        { text: "The district is right in the centre of town.", type: "pos" },
+        { text: "It's very convenient for schools and for work.", type: "pos" },
+        { text: "It's also really good for shopping.", type: "pos" },
+        { text: "We have a park just around the corner, which is lovely.", type: "pos" },
+        { text: "There are three cinemas within five minutes walking distance.", type: "pos" },
+        { text: "We have a good choice of films.", type: "pos" },
+        { text: "It's really nice to go to the country for a break.", type: "pos" },
+        { text: "The town is much better for work and for going out.", type: "pos" },
+        { text: "My neighborhood has a fairly friendly atmosphere.", type: "pos" },
+        { text: "It's quite pleasantly peaceful in our flat.", type: "pos" },
+        { text: "Watching the children play in the park is quite a beautiful sight.", type: "pos" },
+        { text: "There's a very beautiful big church close by.", type: "pos" },
+        { text: "There is no shortage of places nearby to find food.", type: "pos" },
+        { text: "There are some advantages of living in the city.", type: "pos" },
+        { text: "My city has lots of cultural influences.", type: "pos" },
+        { text: "The standard of musicianship is generally very high here.", type: "pos" },
+        { text: "We could take nice walks in the countryside.", type: "pos" },
+        { text: "It's like a large community where I live now.", type: "pos" },
+        { text: "We have a very good social life here.", type: "pos" },
+        // Turned Positives (from negatives)
+        { text: "There are plenty of twenty-four-hour shops close by.", type: "pos" },
+        { text: "The air isn't really a problem in my neighborhood.", type: "pos" },
+        { text: "I have to say, the air quality is actually excellent.", type: "pos" },
+        { text: "We never have to worry about breathing in traffic fumes.", type: "pos" },
+        { text: "My area is actually very good regarding noise levels.", type: "pos" },
+        { text: "At night, people walk past quietly and respectfully.", type: "pos" },
+        { text: "It is rarely noisy, so it’s never irritating.", type: "pos" },
+        { text: "There isn't much traffic on the road outside our house.", type: "pos" },
+        { text: "There is hardly any traffic, even during rush hour.", type: "pos" },
+        { text: "Drivers here are usually quite calm and relaxed.", type: "pos" },
+        { text: "My flat is surprisingly quiet, even though it's by an intersection.", type: "pos" },
+        { text: "In my old flat, the house was solid and never shook from traffic.", type: "pos" },
+        { text: "Most people here seem very relaxed and calm.", type: "pos" },
+        { text: "Most of the streets are actually quite quiet and clean.", type: "pos" },
+        { text: "There aren't many cars or much pollution.", type: "pos" },
+        { text: "You rarely see drunk people on the streets.", type: "pos" },
+        { text: "There is loads of entertainment close by.", type: "pos" },
+        { text: "I don't really miss the country air; the air here is fine.", type: "pos" },
+        { text: "Nothing seems too crowded here; there's plenty of space.", type: "pos" },
+        { text: "You can hardly hear any car noise here.", type: "pos" },
+        { text: "For me, the city isn't too hectic at all; I like the pace.", type: "pos" }
+    ];
+
+    // --- 2. GAME STATE ---
+    let score = 0;
+    let currentQuestion = null;
+    let timerInterval = null;
+    let timeLeft = 500; // 5 seconds in 10ms steps
+    const MAX_TIME = 500;
+    
+    // Web Audio Context
+    let audioCtx;
+
+    // --- 3. LOGIC ---
+
+    function initAudio() {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+    }
+
+    function playSound(type) {
+        if (!audioCtx) initAudio();
+        const oscillator = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+
+        if (type === 'correct') {
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(600, audioCtx.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.1);
+            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + 0.3);
+        } else {
+            oscillator.type = 'sawtooth';
+            oscillator.frequency.setValueAtTime(150, audioCtx.currentTime);
+            oscillator.frequency.linearRampToValueAtTime(100, audioCtx.currentTime + 0.3);
+            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + 0.3);
+        }
+    }
+
+    // UPDATED: Now stops the game if leaving the tab
+    function switchTab(tab) {
+        if(tab !== 'game') {
+            stopGame();
+        }
+        
+        document.getElementById('section-game').classList.add('hidden');
+        document.getElementById('section-list').classList.add('hidden');
+        document.getElementById('tab-game').classList.remove('active');
+        document.getElementById('tab-list').classList.remove('active');
+
+        document.getElementById(`section-${tab}`).classList.remove('hidden');
+        document.getElementById(`tab-${tab}`).classList.add('active');
+
+        if(tab === 'list') renderList();
+    }
+
+    function startGame() {
+        initAudio();
+        score = 0;
+        updateScore();
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('game-ui').classList.remove('hidden');
+        nextQuestion();
+    }
+
+    // NEW FUNCTION: Stops the timer and UI
+    function stopGame() {
+        clearInterval(timerInterval);
+        document.getElementById('game-ui').classList.add('hidden');
+        document.getElementById('start-screen').classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+        clearInterval(timerInterval);
+        
+        // Pick random sentence
+        const randomIndex = Math.floor(Math.random() * database.length);
+        currentQuestion = database[randomIndex];
+        
+        document.getElementById('question-card').innerText = currentQuestion.text;
+        
+        // Reset Timer
+        timeLeft = MAX_TIME;
+        updateTimerBar();
+        
+        // Start Timer
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            updateTimerBar();
+            if (timeLeft <= 0) {
+                handleTimeout();
+            }
+        }, 10);
+    }
+
+    function updateTimerBar() {
+        const percentage = (timeLeft / MAX_TIME) * 100;
+        const bar = document.getElementById('timer-bar');
+        bar.style.width = `${percentage}%`;
+        
+        if(percentage < 30) bar.style.backgroundColor = 'var(--error)';
+        else bar.style.backgroundColor = 'var(--primary-500)';
+    }
+
+    function handleAnswer(userChoice) {
+        clearInterval(timerInterval);
+        
+        if (userChoice === currentQuestion.type) {
+            score++;
+            playSound('correct');
+            showFeedback(true);
+        } else {
+            score--;
+            playSound('wrong');
+            showFeedback(false);
+            shakeCard();
+        }
+        
+        updateScore();
+        setTimeout(nextQuestion, 500); 
+    }
+
+    function handleTimeout() {
+        clearInterval(timerInterval);
+        score--; 
+        playSound('wrong');
+        showFeedback(false, "Too Slow!");
+        shakeCard();
+        updateScore();
+        setTimeout(nextQuestion, 1000);
+    }
+
+    function updateScore() {
+        document.getElementById('score').innerText = score;
+    }
+
+    function showFeedback(isCorrect, customText) {
+        const el = document.getElementById('feedback-text');
+        el.innerText = customText ? customText : (isCorrect ? "Correct!" : "Wrong!");
+        el.style.color = isCorrect ? 'var(--success)' : 'var(--error)';
+        el.style.opacity = 1;
+        setTimeout(() => el.style.opacity = 0, 800);
+    }
+
+    function shakeCard() {
+        const card = document.getElementById('question-card');
+        card.classList.add('shake');
+        setTimeout(() => card.classList.remove('shake'), 500);
+    }
+
+    function renderList() {
+        const list = document.getElementById('db-list-container');
+        if (list.children.length > 0) return; 
+
+        database.forEach(item => {
+            const li = document.createElement('li');
+            li.className = 'db-item';
+            
+            const text = document.createElement('span');
+            text.innerText = item.text;
+            text.style.color = 'var(--text-2)';
+
+            const tag = document.createElement('span');
+            tag.className = `tag ${item.type}`;
+            tag.innerText = item.type === 'pos' ? 'Positive' : 'Negative';
+
+            li.appendChild(text);
+            li.appendChild(tag);
+            list.appendChild(li);
+        });
+    }
+
+</script>
+
+</body>
+</html>
